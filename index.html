@@ -52,10 +52,9 @@
     .ws-cell { user-select: none; -webkit-user-select: none; }
 
     html.star-on,html.star-on *{cursor:none!important}
-    #star-cursor{position:fixed;left:0;top:0;width:32px;height:32px;margin:-16px 0 0 -16px;z-index:9999;pointer-events:none;opacity:0;transition:opacity .15s;will-change:transform}
+    #star-cursor{position:fixed;left:0;top:0;width:38px;height:38px;margin:-19px 0 0 -19px;z-index:9999;pointer-events:none;opacity:0;transition:opacity .15s;will-change:transform}
     #star-cursor.show{opacity:1}
-    #star-cursor svg{width:100%;height:100%;display:block;transition:transform .18s cubic-bezier(.34,1.56,.64,1);filter:drop-shadow(0 2px 0 rgba(38,61,173,.25))}
-    #star-cursor svg polygon{paint-order:stroke fill;stroke-width:3;filter:drop-shadow(0 0 1px #FFFFFF) drop-shadow(0 0 1px #FFFFFF)}
+    #star-cursor svg{width:100%;height:100%;display:block;transition:transform .18s cubic-bezier(.34,1.56,.64,1);filter:drop-shadow(0 1px 2px rgba(27,24,31,.18))}
     #star-cursor.hov svg{transform:scale(1.35) rotate(18deg)}
     #star-cursor.down svg{transform:scale(.78) rotate(-14deg)}
     #sfx-toggle{position:fixed;left:.9rem;bottom:.9rem;z-index:60;width:2.8rem;height:2.8rem;border-radius:50%;background:var(--cream);border:3px solid var(--ink);font-size:1.2rem;box-shadow:0 4px 0 rgba(38,61,173,.2)}
@@ -3990,7 +3989,7 @@ const PL_Q = [["A1", "Como dizer obrigado?", "Thank you", "Good night", "Sorry"]
       if (!window.matchMedia('(pointer: fine)').matches) return;
       const calm = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
       const el = document.createElement('div'); el.id = 'star-cursor';
-      el.innerHTML = '<svg viewBox="0 0 24 24"><polygon points="12,2.6 14.7,8.6 21.2,9.3 16.4,13.7 17.7,20.1 12,16.9 6.3,20.1 7.6,13.7 2.8,9.3 9.3,8.6" fill="#F5D64E" stroke="#202020" stroke-width="2" stroke-linejoin="round"/><circle cx="9.4" cy="9.8" r="1.1" fill="#FFFFFF"/></svg>';
+      el.innerHTML = '<svg viewBox="0 0 24 24"><path d="M10.94,4.41Q12.00,2.40 13.06,4.41L14.43,7.01Q15.12,8.31 16.56,8.56L19.46,9.06Q21.70,9.45 20.12,11.08L18.07,13.18Q17.04,14.24 17.25,15.69L17.67,18.60Q18.00,20.85 15.96,19.85L13.32,18.55Q12.00,17.90 10.68,18.55L8.04,19.85Q6.00,20.85 6.33,18.60L6.75,15.69Q6.96,14.24 5.93,13.18L3.88,11.08Q2.30,9.45 4.54,9.06L7.44,8.56Q8.88,8.31 9.57,7.01Z" fill="#F8E32B" stroke="#1B181F" stroke-width="1.3" stroke-linejoin="round"/><circle cx="9.6" cy="9.8" r="0.9" fill="#FFFAE6"/></svg>';
       document.body.appendChild(el); document.documentElement.classList.add('star-on');
       let tx = -100, ty = -100, x = -100, y = -100;
       const hot = 'button,a,select,summary,label,[onclick],input[type=range],input[type=checkbox],input[type=radio]';
