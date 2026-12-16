@@ -297,10 +297,9 @@ header{border-bottom:4px solid #F5D64E!important}
 .sticker{color:#202020;border:2px solid #202020}
 
 
-#conv-scenarios-bar{position:relative;z-index:6} #tab-gramatica .sticker{pointer-events:none}
+#conv-scenarios-bar{position:relative;z-index:6}
 
 /* V8: responsive controls, focus indicators and decorative stickers */
-.tab-section .sticker{position:relative;display:table;margin:.5rem 0 0 auto;left:auto!important;top:auto!important;pointer-events:none;animation:none;z-index:0}
 .tab-section .sticker[style*="#263DAD"]{color:#fff!important}
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #263DAD;outline-offset:3px}
 header button:focus-visible,header select:focus-visible,#hero button:focus-visible{outline-color:#F5D64E}
@@ -2044,7 +2043,7 @@ service cloud.firestore {
       if (tabName !== "conversacao" && convRec) { convSession++; try { convRec.abort(); } catch(e) {} convRec = null; }
       document.querySelectorAll('.tab-section').forEach(sec => sec.classList.add('hidden'));
       const target = document.getElementById(`tab-${tabName}`);
-      if (target) target.classList.remove('hidden');
+      if (target) { target.classList.remove('hidden'); nudgeStickers(target); }
 
       document.querySelectorAll('.tab-btn').forEach(btn => {
         if (btn.getAttribute('data-tab') === tabName) {
@@ -4014,24 +4013,53 @@ const PL_Q = [["A1", "Como dizer obrigado?", "Thank you", "Good night", "Sorry"]
       pronuncia: [['th','#F5D64E',-6,'90%','2%']],
       dicionario: [['how do you say?','#263DAD',-5,'74%','2%']],
       escrita: [['write!','#263DAD',-5,'82%','2%']],
-      'falsos-amigos': [['careful!','#263DAD',6,'82%','2%']],
+      'falsos-amigos': [['careful!','#263DAD',6,'82%','2%','title']],
       progresso: [['well done!','#263DAD',-5,'86%','2%']]
     };
+    /* Posiciona o balão da aba no alto, sem cobrir títulos, textos, botões nem campos */
+    function nudgeStickers(host) {
+      if (!host) return;
+      host.querySelectorAll('.sticker').forEach(st => {
+        if (st.dataset.dragged) return;
+        st.style.left = st.dataset.left; st.style.top = st.dataset.top;
+        if (st.dataset.anchor === 'title') {
+          const h2 = host.querySelector('h2'), hr = host.getBoundingClientRect();
+          if (h2) {
+            const rg = document.createRange(); rg.selectNodeContents(h2);
+            const rs = rg.getClientRects(), last = rs[rs.length - 1];
+            if (last) {
+              const left = last.right - hr.left + 44;
+              if (left + st.offsetWidth < hr.width - 20) { st.style.left = left + 'px'; st.style.top = (last.top - hr.top + (last.height - st.offsetHeight) / 2) + 'px'; return; }
+              st.style.left = (hr.width - st.offsetWidth - 24) + 'px'; st.style.top = (rs[0].top - hr.top - st.offsetHeight - 12) + 'px'; return;
+            }
+          }
+        }
+        const boxes = () => {
+          const out = [];
+          host.querySelectorAll('button,a,select,input').forEach(b => { if (!st.contains(b) && b !== st) out.push(b.getBoundingClientRect()); });
+          host.querySelectorAll('h1,h2,h3,p,label').forEach(t => { if (t.closest('.sticker')) return; const rg = document.createRange(); rg.selectNodeContents(t); out.push(...rg.getClientRects()); });
+          return out.filter(r => r.width > 1 && r.height > 1);
+        };
+        const hit = () => { const a = st.getBoundingClientRect(); return boxes().some(r => !(a.right < r.left || a.left > r.right || a.bottom < r.top || a.top > r.bottom)); };
+        for (let i = 0; i < 60 && hit(); i++) st.style.top = (st.offsetTop + 8) + 'px';
+      });
+    }
+    window.addEventListener('resize', () => nudgeStickers(document.querySelector('.tab-section:not(.hidden)')));
     function makeDraggable(el) {
       let sx, sy, ox, oy, drag = false;
       el.addEventListener('pointerdown', e => { drag = true; sx = e.clientX; sy = e.clientY; ox = el.offsetLeft; oy = el.offsetTop; el.setPointerCapture(e.pointerId); });
-      el.addEventListener('pointermove', e => { if (!drag) return; el.style.left = ox + e.clientX - sx + 'px'; el.style.top = oy + e.clientY - sy + 'px'; });
+      el.addEventListener('pointermove', e => { if (!drag) return; el.dataset.dragged = '1'; el.style.left = ox + e.clientX - sx + 'px'; el.style.top = oy + e.clientY - sy + 'px'; });
       el.addEventListener('pointerup', e => { drag = false; if (Math.abs(e.clientX - sx) < 4) burstConfetti(e.clientX, e.clientY); });
     }
     function addStickers() {
       Object.entries(STICKERS).forEach(([k, list]) => {
         const host = document.getElementById(k === 'hero' ? 'hero' : 'tab-' + k) || (k === 'conversacion' ? document.getElementById('tab-conversacao') : null);
         if (!host) return;
-        list.forEach(([t, bg, r, l, tp], n) => {
+        list.forEach(([t, bg, r, l, tp, anc], n) => {
           const el = document.createElement('span');
           el.className = 'sticker'; el.textContent = t;
           el.style.cssText = `background:${bg};color:${bg.toLowerCase() === "#263dad" ? "#FFFFFF" : "#202020"};left:${l};top:${tp};--r:${r}deg;--d:${n * .5}s;font-size:${k === 'hero' ? '1.2rem' : '.95rem'}`;
-          host.appendChild(el); makeDraggable(el);
+          el.dataset.left = l; el.dataset.top = tp; if (anc) el.dataset.anchor = anc; host.appendChild(el); makeDraggable(el);
         });
       });
     }
